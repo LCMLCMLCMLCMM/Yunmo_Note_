@@ -1,12 +1,30 @@
 """
-云墨笔记 (Yunmo Note) - PyQt6文本编辑器
-主程序入口文件
+Cloud Ink Notes (Yunmo Note) - PyQt6 Text Editor
+Copyright ©️ LCM_MC(https://github.com/LCMLCMLCMLCMM/) 2025
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+This software in this version is an open-source free software.
+Commercial use and redistribution are strictly prohibited.
+If you mention this software, please provide the original repository address.
+Do not upload this software to other cloud platforms.
+Domestic mirror download methods will be provided when the first release is published
+(expected to be hosted on lanzou.com, Quark, Alibaba Cloud Disk, etc.).
 """
 
 import sys
-from PyQt6.QtWidgets import (QApplication, QMainWindow, QTextEdit, QFileDialog, 
-                             QMessageBox, QStatusBar, QMenuBar, QMenu, QToolBar, 
-                             QLabel)
+from PyQt6.QtWidgets import *
 from PyQt6.QtGui import QAction, QIcon, QFont
 from PyQt6.QtCore import Qt, QFile, QTextStream
 
@@ -36,9 +54,9 @@ class MainWindow(QMainWindow):
         
         # 创建状态栏
         self.createStatusBar()
-        
-        # 设置窗口图标（如果有的话）
-        # self.setWindowIcon(QIcon('assets/icon.png'))
+
+        #设置窗口图标（预留）
+        #self.setWindowIcon(QIcon('assets/icon.png'))
         
         # 当前打开的文件路径
         self.current_file_path = ''
