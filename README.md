@@ -61,13 +61,13 @@ pip install -r requirements.txt
 ## 使用方法
 
 ### Windows:
-1.下载安装包
+1.下载安装包（测试版为可执行文件压缩包）
 [[下载](https://github.com/LCMLCMLCMLCM/yunmo_note_/releases/latest)]
 
-2.双击YUNMO_INSTALLER.exe，根据流程安装软件
+2.解压/启动安装包
 
 3.启动：
-双击快捷方式启动。
+双击快捷方式启动。/运行yunmonote.exe
 
 ### Linux:
 我们不提供Linux安装包
