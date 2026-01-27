@@ -1,0 +1,28 @@
+{
+  "appName": "云墨笔记",
+  "version": "1.0.0",
+  "author": "LCM_MC",
+  "features": [
+    "语法高亮",
+    "语法检查",
+    "插件系统",
+    "主题切换"
+  ],
+  "supportedFormats": [
+    "json",
+    "yaml", 
+    "xml",
+    "html",
+    "css",
+    "qss",
+    "md",
+    "ini",
+    "log"
+  ],
+  "settings": {
+    "theme": "default",
+    "fontSize": 10,
+    "fontFamily": "Microsoft YaHei"
+  },
+  "license": "GPLv3"
+}
