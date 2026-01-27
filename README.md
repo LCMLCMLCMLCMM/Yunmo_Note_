@@ -1,6 +1,6 @@
 # 云墨笔记 (Yunmo Note) - PyQt6 文本编辑器
 
-基于PyQt6开发的多功能文本编辑器，支持多种文件格式的语法高亮和语法检查。
+#### ***真的只是文本编辑器吗?***
 
 ## 功能特性
 
@@ -16,7 +16,7 @@
 - INI
 - LOG
 - DAT
-- 以及其他常见文本格式
+- 其他编程语言、存储格式在后续也会提上日程
 
 ### 2. 语法检查功能
 对以下格式提供语法检查：
@@ -60,14 +60,39 @@ pip install -r requirements.txt
 
 ## 使用方法
 
-1. 启动应用：
-   ```bash
-   python src/main.py
-   ```
+### Windows:
+1.下载安装包
+[[下载](https://github.com/LCMLCMLCMLCM/yunmo_note_/releases/latest)]
 
-2. 打开支持的文件格式，将自动启用语法高亮
-3. 使用 `F5` 键或菜单中的"语法检查"功能检查语法
-4. 通过插件菜单加载和执行插件
+2.双击YUNMO_INSTALLER.exe，根据流程安装软件
+
+3.启动：
+双击快捷方式启动。
+
+### Linux:
+我们不提供Linux安装包
+
+1. 克隆仓库
+```bash
+git clone https://github.com/LCMLCMLCMLCM/yunmo_note_.git/ 
+cd yunmo_note_
+python -m venv venv
+pip install -r requirements.txt
+cd src
+python3 main.py
+```
+
+### Mac
+我们不提供Mac安装包
+
+```bash
+git clone https://github.com/LCMLCMLCMLCM/yunmo_note_.git/
+cd yunmo_note_
+python -m venv venv
+pip install -r requirements.txt
+python3 src/main.py
+```
+
 
 ## 插件编写指南
 
@@ -328,6 +353,8 @@ End Function
 
 WScript.Echo "Plugin execution completed."
 ```
+
+#### 对于依赖，我预先打包了OpenCV、numpy、Pillow、Pandas、Pyqt6及其大部分附属，方便开发.如需其他，则需自行编写exe/vbs/bat或其他并在代码中使用命令调用。。。
 
 ### 插件安装和使用
 

@@ -3,8 +3,11 @@
     "font_family": "Microsoft YaHei",
     "font_size": 10,
     "window_width": 800,
-    "window_height": 601,
-    "recent_files": [],
+    "window_height": 598,
+    "recent_files": [
+        "README.md",
+        "D:/XM/PythonProject/README.md"
+    ],
     "syntax_highlighting_enabled": true,
     "syntax_checking_enabled": true,
     "auto_save_enabled": false,

@@ -34,17 +34,27 @@ sys.path.insert(0, lib_1_path)
 sys.path.insert(0, lib_2_path)
 
 from PyQt6.QtWidgets import *
-from PyQt6.QtGui import QAction, QIcon, QFont, QTextDocument
-from PyQt6.QtCore import Qt, QFile, QTextStream
-from advanced_text_edit import AdvancedTextEdit
-from syntax_checker import SyntaxChecker
-from config_manager import config_manager
-from plugin_manager import plugin_manager
+from PyQt6.QtGui import *
+from PyQt6.QtCore import *
+from advanced_text_edit import *
+from syntax_checker import *
+from config_manager import *
+from plugin_manager import *
+from preview_window import *
+from system_integration import *
+
+# 导入系统监控相关的库
+import psutil
+import platform
 
 
 class MainWindow(QMainWindow):
-    def __init__(self):
+    def __init__(self, file_to_open=None):
         super().__init__()
+        self.system_monitor_timer = None
+        self.version_label = None
+        self.ram_cpu_label = None
+        self.file_to_open = file_to_open
         self.initUI()
         
     def initUI(self):
@@ -87,6 +97,10 @@ class MainWindow(QMainWindow):
         theme = config_manager.get("theme", "default")
         self.applyTheme(theme)
         
+        # 如果有指定文件需要打开，则打开它
+        if self.file_to_open and os.path.exists(self.file_to_open):
+            self.openSpecificFile(self.file_to_open)
+    
     def createMenus(self):
         menubar = self.menuBar()
         
@@ -202,6 +216,34 @@ class MainWindow(QMainWindow):
         syntax_check_action.triggered.connect(self.performSyntaxCheck)
         format_menu.addAction(syntax_check_action)
         
+        # 预览菜单
+        preview_menu = menubar.addMenu('预览(&V)')
+        
+        # Markdown预览
+        markdown_preview_action = QAction('Markdown预览(&M)', self)
+        markdown_preview_action.setShortcut('Ctrl+M')
+        markdown_preview_action.triggered.connect(lambda: self.previewContent('markdown'))
+        preview_menu.addAction(markdown_preview_action)
+        
+        # HTML预览
+        html_preview_action = QAction('HTML预览(&H)', self)
+        html_preview_action.setShortcut('Ctrl+J')  # 使用Ctrl+J避免与Ctrl+H(替换)冲突
+        html_preview_action.triggered.connect(lambda: self.previewContent('html'))
+        preview_menu.addAction(html_preview_action)
+        
+        # 系统集成菜单
+        system_integration_menu = menubar.addMenu('系统(&S)')
+        
+        # 注册文件关联
+        register_assoc_action = QAction('注册文件关联(&R)', self)
+        register_assoc_action.triggered.connect(self.registerFileAssociations)
+        system_integration_menu.addAction(register_assoc_action)
+        
+        # 注销文件关联
+        unregister_assoc_action = QAction('注销文件关联(&U)', self)
+        unregister_assoc_action.triggered.connect(self.unregisterFileAssociations)
+        system_integration_menu.addAction(unregister_assoc_action)
+        
         # 主题菜单
         theme_menu = menubar.addMenu('主题(&T)')
         
@@ -298,6 +340,11 @@ class MainWindow(QMainWindow):
         syntax_check_btn.triggered.connect(self.performSyntaxCheck)
         toolbar.addAction(syntax_check_btn)
         
+        # 预览按钮
+        preview_btn = QAction('预览', self)
+        preview_btn.triggered.connect(lambda: self.previewContent(self.text_edit.get_current_file_format()))
+        toolbar.addAction(preview_btn)
+        
     def createStatusBar(self):
         self.status_bar = QStatusBar()
         self.setStatusBar(self.status_bar)
@@ -314,9 +361,114 @@ class MainWindow(QMainWindow):
         self.cursor_pos_label = QLabel('行: 1, 列: 1')
         self.status_bar.addPermanentWidget(self.cursor_pos_label)
         
+        # 添加版本信息标签
+        self.version_label = QLabel()
+        self.update_version_info()
+        self.status_bar.addPermanentWidget(self.version_label)
+        
+        # 添加RAM和CPU使用率标签
+        self.ram_cpu_label = QLabel()
+        self.status_bar.addPermanentWidget(self.ram_cpu_label)
+        
         # 连接文本变化事件以更新光标位置
         self.text_edit.cursorPositionChanged.connect(self.updateCursorPosition)
         
+        # 启动系统监控定时器
+        self.start_system_monitoring()
+    
+    def update_version_info(self):
+        """更新版本信息"""
+        # 从main.py向上两级目录到达项目根目录
+        main_py_dir = os.path.dirname(os.path.abspath(__file__))  # src目录
+        project_root = os.path.dirname(main_py_dir)  # 项目根目录
+        version_file_path = os.path.join(project_root, "version.dat")
+        version = "UNKNOWN"
+        
+        if os.path.exists(version_file_path):
+            try:
+                with open(version_file_path, 'r', encoding='utf-8') as f:
+                    version = f.read().strip()
+            except Exception:
+                version = "ERROR"
+        
+        self.version_label.setText(f"VERSION {version}")
+    
+    def update_system_resources(self):
+        """更新系统资源使用情况"""
+        # 获取内存使用情况
+        memory = psutil.virtual_memory()
+        total_memory = memory.total / (1024 ** 2)  # MB
+        available_memory = memory.available / (1024 ** 2)  # MB
+        used_memory = memory.used / (1024 ** 2)  # MB
+        memory_percent = memory.percent
+        
+        # 获取CPU使用率
+        cpu_percent = psutil.cpu_percent(interval=0.1)
+        
+        # 更新RAM和CPU标签
+        ram_cpu_text = f"RAM {used_memory:.0f}MB/{total_memory:.0f}MB | CPU {cpu_percent}%"
+        self.ram_cpu_label.setText(ram_cpu_text)
+    
+    def start_system_monitoring(self):
+        """启动系统监控定时器"""
+        self.system_monitor_timer = QTimer(self)
+        self.system_monitor_timer.timeout.connect(self.update_system_resources)
+        self.system_monitor_timer.start(2000)  # 每2秒更新一次
+    
+    def stop_system_monitoring(self):
+        """停止系统监控定时器"""
+        if self.system_monitor_timer:
+            self.system_monitor_timer.stop()
+    
+    def registerFileAssociations(self):
+        """注册文件关联"""
+        reply = QMessageBox.question(
+            self, '确认注册', 
+            '确定要注册文件关联吗？这将使云墨笔记成为支持文件类型的默认打开方式之一。\n\n' +
+            '支持的文件类型：.txt, .py, .json, .yaml, .yml, .xml, .html, .htm, .css, .qss, .md, .markdown, .ini, .log, .dat, .js, .bat, .vbs',
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
+        )
+        
+        if reply == QMessageBox.StandardButton.Yes:
+            success = system_integration.register_file_associations()
+            if success:
+                QMessageBox.information(self, '成功', '文件关联注册成功！')
+            else:
+                QMessageBox.critical(self, '失败', '文件关联注册失败，请检查权限或查看错误日志。')
+    
+    def unregisterFileAssociations(self):
+        """注销文件关联"""
+        reply = QMessageBox.question(
+            self, '确认注销', 
+            '确定要注销文件关联吗？这将移除云墨笔记作为文件类型的默认打开方式。',
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
+        )
+        
+        if reply == QMessageBox.StandardButton.Yes:
+            success = system_integration.unregister_file_associations()
+            if success:
+                QMessageBox.information(self, '成功', '文件关联注销成功！')
+            else:
+                QMessageBox.critical(self, '失败', '文件关联注销失败，请检查权限或查看错误日志。')
+    
+    def previewContent(self, file_type):
+        """预览内容"""
+        content = self.text_edit.toPlainText()
+        preview_window = PreviewWindow(self, content, file_type)
+        preview_window.exec()
+    
+    def openSpecificFile(self, file_path):
+        """打开指定的文件"""
+        if self.text_edit.load_file_with_highlighting(file_path):
+            self.current_file_path = file_path
+            file_ext = os.path.splitext(file_path)[1].lstrip('.').lower()
+            self.setWindowTitle(f'云墨笔记 - {file_path}')
+            self.status_label.setText(f'已打开: {file_path}')
+            self.format_label.setText(f'格式: {file_ext}')
+            
+            # 更新最近打开的文件列表
+            config_manager.update_recent_files(file_path)
+    
     def newFile(self):
         """新建文件"""
         self.text_edit.clear()
@@ -585,6 +737,9 @@ class MainWindow(QMainWindow):
         
     def closeEvent(self, event):
         """关闭事件处理"""
+        # 停止系统监控
+        self.stop_system_monitoring()
+        
         # 保存窗口尺寸到配置
         config_manager.set("window_width", self.width())
         config_manager.set("window_height", self.height())
@@ -786,7 +941,12 @@ def main():
     app.setApplicationName('云墨笔记')
     app.setOrganizationName('Yunmo')
     
-    window = MainWindow()
+    # 检查是否有命令行参数传入文件名
+    file_to_open = None
+    if len(sys.argv) > 1:
+        file_to_open = sys.argv[1]  # 获取第一个参数作为文件路径
+    
+    window = MainWindow(file_to_open)
     window.show()
     
     sys.exit(app.exec())
