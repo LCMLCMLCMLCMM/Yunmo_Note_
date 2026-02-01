@@ -22,3 +22,18 @@ Do not upload this software to other cloud platforms.
 Domestic mirror download methods will be provided when the first release is published 
 (expected to be hosted on lanzou.com, Quark, Alibaba Cloud Disk, etc.).
 """
+"""
+云墨笔记 - Lib_2 模块初始化
+"""
+from .dialogs import FindReplaceDialog, PluginManagementDialog
+from .plugin_bridge import PluginBridge
+from .plugin_manager import *
+from .syntax_checker import *
+
+__all__ = [
+    'FindReplaceDialog',
+    'PluginManagementDialog',
+    'PluginBridge',
+    'PluginManager',
+    'SyntaxChecker'
+]
