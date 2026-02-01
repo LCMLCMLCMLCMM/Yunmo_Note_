@@ -16,6 +16,8 @@
 - INI
 - LOG
 - DAT
+- Python (.py)
+- JavaScript (.js)
 - 其他编程语言、存储格式在后续也会提上日程
 
 ### 2. 语法检查功能
@@ -27,25 +29,48 @@
 - CSS - 检查语法有效性
 - INI - 检查节和键值对格式
 - Markdown - 检查基本语法
+- Python - 检查语法有效性
 
 ### 3. 插件系统
-- 支持JavaScript (.js) 插件
-- 支持批处理 (.bat) 插件
-- 支持VBScript (.vbs) 插件
-- 提供插件管理和执行功能
+- **JavaScript (.js) 插件支持**：通过 Node.js 运行时执行
+- **插件自动加载**：启动时自动扫描并加载 plugins 目录中的所有 JS 插件
+- **插件管理和执行功能**：提供完整的插件管理界面
+- **Node.js 通信协议**：通过标准输入输出与主程序进行 JSON 数据交换
+- **GUI 动态构建**：支持动态创建菜单项、工具栏、窗口等 UI 元素
 
 ### 4. 用户界面
-- 自定义深色/默认主题
-- 查找和替换功能
-- 字体设置
-- 最近打开的文件列表
-- 状态栏显示文件格式和光标位置
+- **现代化界面**：使用 PyQt6 构建的现代化用户界面
+- **自定义主题**：支持深色/默认主题切换
+- **查找和替换功能**：完整的文本查找替换功能
+- **字体设置**：灵活的字体和字号设置
+- **最近打开的文件列表**：快速访问历史文件
+- **状态栏信息**：显示文件格式、光标位置、版本号及系统资源使用情况
+- **文件关联**：支持注册文件关联，设为默认打开方式
 
 ### 5. 配置管理
-- 保存和恢复窗口尺寸
-- 保存和恢复字体设置
-- 保存和恢复主题选择
-- 管理最近打开的文件
+- **窗口尺寸记忆**：保存和恢复窗口尺寸
+- **字体设置记忆**：保存和恢复字体设置
+- **主题选择记忆**：保存和恢复主题选择
+- **最近文件管理**：管理最近打开的文件记录
+
+### 6. 高级功能
+- **预览功能**：支持 Markdown 和 HTML 文件的实时预览
+- **系统监控**：实时显示 RAM 和 CPU 使用情况
+- **版本信息**：显示当前应用版本信息
+- **文件格式识别**：自动识别并显示文件格式
+
+## 技术架构
+
+### 模块化设计
+项目采用模块化设计，代码结构清晰：
+- **Lib_1**：包含主要 UI 功能、窗口组件、配置管理等
+- **Lib_2**：包含对话框、插件桥接、插件管理等
+- **src/main.py**：应用程序入口点
+
+### 插件通信机制
+- **JSON 协议**：插件与主程序通过 JSON 格式消息通信
+- **标准流通信**：使用标准输入输出进行进程间通信
+- **事件驱动**：支持异步事件处理和响应
 
 ## 安装依赖
 
@@ -57,16 +82,20 @@ pip install -r requirements.txt
 - PyQt6 >= 6.4.0
 - PyYAML >= 6.0
 - cssutils >= 2.6.0
+- psutil >= 5.9.0
+- opencv-python >= 4.8.0
+- Pillow >= 9.0.0
+- numpy >= 1.21.0
 
 ## 使用方法
 
 ### Windows:
-1.下载安装包（测试版为可执行文件压缩包）
+1. 下载安装包（测试版为可执行文件压缩包）
 [[下载](https://github.com/LCMLCMLCMLCM/yunmo_note_/releases/latest)]
 
-2.解压/启动安装包
+2. 解压/启动安装包
 
-3.启动：
+3. 启动：
 双击快捷方式启动。/运行yunmonote.exe
 
 ### Linux:
@@ -77,6 +106,7 @@ pip install -r requirements.txt
 git clone https://github.com/LCMLCMLCMLCM/yunmo_note_.git/ 
 cd yunmo_note_
 python -m venv venv
+source venv/bin/activate  # 在Windows上使用: venv\Scripts\activate
 pip install -r requirements.txt
 cd src
 python3 main.py
@@ -89,10 +119,10 @@ python3 main.py
 git clone https://github.com/LCMLCMLCMLCM/yunmo_note_.git/
 cd yunmo_note_
 python -m venv venv
+source venv/bin/activate  # 在Windows上使用: venv\Scripts\activate
 pip install -r requirements.txt
 python3 src/main.py
 ```
-
 
 ## 插件编写指南
 
@@ -369,6 +399,7 @@ WScript.Echo "Plugin execution completed."
 4. **管理插件**：
    - 菜单栏选择"插件" → "插件管理"
    - 可以查看、刷新和删除已安装的插件
+5. **自动加载**：启动时自动加载所有 JS 插件
 
 ### 插件安全注意事项
 

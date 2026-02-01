@@ -701,6 +701,8 @@ class WindowUIFeaturesMixin:
 
     def executePlugin(self):
         """执行插件"""
+        # 导入插件管理器
+        from plugin_manager import plugin_manager
         available_plugins = plugin_manager.get_available_plugins()
 
         if not available_plugins:
@@ -726,6 +728,8 @@ class WindowUIFeaturesMixin:
 
     def managePlugins(self):
         """插件管理"""
+        # 导入对话框类
+        from dialogs import PluginManagementDialog
         try:
             dialog = PluginManagementDialog(self)
             dialog.exec()
