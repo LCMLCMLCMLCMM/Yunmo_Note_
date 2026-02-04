@@ -8,6 +8,10 @@ from PyQt6.QtGui import *
 from PyQt6.QtCore import *
 import json
 import uuid
+import subprocess
+import os
+import sys
+import importlib.util
 
 
 class PluginBridge(QObject):
@@ -31,6 +35,7 @@ class PluginBridge(QObject):
         self.widgets = {}   # id -> QWidget/QAction/QToolBar etc.
         self.pending = {}   # req_id -> result
         self._buffer = ""
+        self.main_window = parent  # 保存对主窗口的引用
 
     def start_plugin(self, plugin_path):
         self.stop_plugin()
@@ -127,3 +132,118 @@ class PluginBridge(QObject):
         else:
             # 未匹配的消息交给上层处理（例如命令）
             self.commandReceived.emit(msg)
+    
+    def get_selected_text(self):
+        """获取主编辑器中选中的文本"""
+        if self.main_window and hasattr(self.main_window, 'text_edit'):
+            cursor = self.main_window.text_edit.textCursor()
+            selected_text = cursor.selectedText()
+            return selected_text
+        return ""
+    
+    def get_current_file_content(self):
+        """获取当前文件的全部内容"""
+        if self.main_window and hasattr(self.main_window, 'text_edit'):
+            return self.main_window.text_edit.toPlainText()
+        return ""
+    
+    def get_current_file_info(self):
+        """获取当前文件的信息"""
+        if self.main_window:
+            return {
+                'filePath': getattr(self.main_window, 'current_file_path', ''),
+                'fileName': os.path.basename(getattr(self.main_window, 'current_file_path', 'Untitled'))
+            }
+        return {'filePath': '', 'fileName': 'Untitled'}
+    
+    def execute_cmd_command(self, command):
+        """执行 CMD 命令"""
+        try:
+            result = subprocess.run(
+                command,
+                shell=True,
+                capture_output=True,
+                text=True,
+                timeout=30
+            )
+            
+            return {
+                'success': True,
+                'output': result.stdout,
+                'error': result.stderr,
+                'exitCode': result.returncode,
+                'command': command
+            }
+        except subprocess.TimeoutExpired:
+            return {
+                'success': False,
+                'output': '',
+                'error': '命令执行超时',
+                'exitCode': -1,
+                'command': command
+            }
+        except Exception as e:
+            return {
+                'success': False,
+                'output': '',
+                'error': str(e),
+                'exitCode': -1,
+                'command': command
+            }
+    
+    def import_python_library(self, library_path):
+        """导入 Python 库"""
+        try:
+            if not os.path.exists(library_path):
+                return {
+                    'success': False,
+                    'message': f'库文件不存在: {library_path}'
+                }
+            
+            # 获取文件扩展名判断类型
+            _, ext = os.path.splitext(library_path)
+            
+            if ext.lower() == '.py':
+                # Python 源文件
+                module_name = os.path.basename(library_path)[:-3]  # 移除 .py 扩展名
+                spec = importlib.util.spec_from_file_location(module_name, library_path)
+                module = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(module)
+                
+                # 将模块添加到 sys.modules 中
+                sys.modules[module_name] = module
+                
+                return {
+                    'success': True,
+                    'message': f'成功导入 Python 模块: {module_name}'
+                }
+            elif ext.lower() in ['.pyd', '.so']:
+                # Python 扩展库
+                module_name = os.path.basename(library_path).split('.')[0]
+                spec = importlib.util.spec_from_file_location(module_name, library_path)
+                module = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(module)
+                
+                sys.modules[module_name] = module
+                
+                return {
+                    'success': True,
+                    'message': f'成功导入 Python 扩展: {module_name}'
+                }
+            else:
+                return {
+                    'success': False,
+                    'message': f'不支持的库文件类型: {ext}'
+                }
+        except Exception as e:
+            return {
+                'success': False,
+                'message': f'导入失败: {str(e)}'
+            }
+    
+    def get_plugin_lib_path(self):
+        """获取插件库路径"""
+        plugin_lib_dir = os.path.join(os.getcwd(), 'plugin_lib')
+        if not os.path.exists(plugin_lib_dir):
+            os.makedirs(plugin_lib_dir, exist_ok=True)
+        return plugin_lib_dir

@@ -37,6 +37,8 @@
 - **插件管理和执行功能**：提供完整的插件管理界面
 - **Node.js 通信协议**：通过标准输入输出与主程序进行 JSON 数据交换
 - **GUI 动态构建**：支持动态创建菜单项、工具栏、窗口等 UI 元素
+- **Python 终端插件**：新增 Python 代码执行和集成终端功能
+- **扩展 API 功能**：支持 Python 库导入、CMD 命令执行等高级功能
 
 ### 4. 用户界面
 - **现代化界面**：使用 PyQt6 构建的现代化用户界面
@@ -71,6 +73,78 @@
 - **JSON 协议**：插件与主程序通过 JSON 格式消息通信
 - **标准流通信**：使用标准输入输出进行进程间通信
 - **事件驱动**：支持异步事件处理和响应
+
+## 新增功能：Python 终端插件
+
+### Python 终端插件介绍
+云墨笔记新增了强大的 Python 终端插件，提供以下功能：
+
+1. **代码执行**：可以直接执行选中的 Python 代码片段
+2. **集成终端**：提供一个专用的 Python 终端窗口
+3. **工具栏按钮**：一键执行 Python 代码
+4. **结果展示**：清晰显示执行结果和错误信息
+5. **Python 库导入**：支持导入开发者提供的 Python 库
+6. **CMD 命令执行**：支持执行系统命令
+7. **插件库管理**：支持 plugin_lib 目录管理
+
+### 如何使用 Python 终端插件
+
+1. **插件自动加载**：启动云墨笔记时，Python 终端插件会自动加载
+2. **菜单访问**：在"插件"菜单下找到"Python 终端"选项
+3. **执行代码**：
+   - 选中您想执行的 Python 代码
+   - 点击"插件" → "Python 终端" → "运行 Python 代码"
+   - 或使用工具栏上的"运行 Python"按钮
+4. **打开终端**：选择"插件" → "Python 终端" → "打开 Python 终端"来启动交互式终端
+5. **执行 CMD 命令**：选择"插件" → "Python 终端" → "执行 CMD 命令"
+6. **导入 Python 库**：选择"插件" → "Python 终端" → "导入 Python 库"
+
+### 插件库功能
+
+#### plugin_lib 目录
+- 云墨笔记会自动创建 `plugin_lib` 目录用于存放插件库
+- 将自定义 Python 库(.py, .pyd, .so)文件放在此目录中
+- 可通过插件界面导入和使用这些库
+
+#### 使用示例
+```python
+# 在云墨笔记中打开 example_utils.py 并执行
+import sys
+import os
+
+# 添加插件库路径
+plugin_lib_path = os.path.join(os.getcwd(), 'plugin_lib')
+if os.path.exists(plugin_lib_path):
+    sys.path.insert(0, plugin_lib_path)
+
+# 导入并使用示例库
+import example_utils
+
+# 使用库中的函数
+print(example_utils.greet("Yunmo User"))
+print(f"5的平方是: {example_utils.calculate_square(5)}")
+print(f"斐波那契数列前10项: {example_utils.get_fibonacci(10)}")
+
+calc = example_utils.Calculator()
+print(f"10 + 5 = {calc.add(10, 5)}")
+```
+
+#### CMD 命令执行
+- 选择"插件" → "Python 终端" → "执行 CMD 命令"
+- 在弹出的对话框中输入系统命令，如：
+  - Windows: `dir`, `ipconfig`, `ping www.example.com`
+  - Linux/Mac: `ls`, `pwd`, `ping www.example.com`
+
+### 插件开发
+开发者可以利用扩展的 API 创建更丰富的插件功能，包括：
+- 获取当前编辑器的选中文本
+- 获取当前文件内容
+- 获取当前文件信息
+- 打开自定义窗口
+- 添加菜单项、工具栏和小部件
+- 执行系统命令
+- 导入 Python 库
+- 显示输入对话框和文件对话框
 
 ## 安装依赖
 
