@@ -1,0 +1,36 @@
+# Python编译缓存
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+
+# 构建目录
+build/
+dist/
+*.egg-info/
+
+# 打包目录
+packup/
+
+# IDE相关
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 日志文件
+*.log
+
+# 环境变量文件
+.env
+.env.local
+
+# 临时文件
+*.tmp
+*.temp
