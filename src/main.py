@@ -65,7 +65,7 @@ class MainWindow(WindowUIFeaturesMixin, QMainWindow):
         self.version_label = None
         self.ram_cpu_label = None
         self.file_to_open = file_to_open
-        self.plugin_bridge = PluginBridge(self)
+        self.plugin_bridge = PluginBridge(self)  # 传递 self (MainWindow 实例) 给 PluginBridge
         self.plugin_bridge.commandReceived.connect(self._handle_plugin_command)
         # 记录当前运行的插件路径（仅支持单个活动插件）
         self.active_plugin_path = None

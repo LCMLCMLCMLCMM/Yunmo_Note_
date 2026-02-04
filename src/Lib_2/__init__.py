@@ -15,11 +15,11 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-This software in this version is an open-source free software. 
-Commercial use and redistribution are strictly prohibited. 
+This software in this version is an open software.
+Commercial use and redistribution are strictly prohibited.
 If you mention this software, please provide the original repository address.
 Do not upload this software to other cloud platforms.
-Domestic mirror download methods will be provided when the first release is published 
+Domestic mirror download methods will be provided when the first release is published
 (expected to be hosted on lanzou.com, Quark, Alibaba Cloud Disk, etc.).
 """
 """

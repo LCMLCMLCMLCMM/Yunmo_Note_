@@ -1,4 +1,29 @@
 """
+Cloud Ink Notes (Yunmo Note) - PyQt6 Text Editor
+Copyright ©️ LCM_MC(https://github.com/LCMLCMLCMLCMM/) 2025
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+This software in this version is an open software.
+Commercial use and redistribution are strictly prohibited.
+If you mention this software, please provide the original repository address.
+Do not upload this software to other cloud platforms.
+Domestic mirror download methods will be provided when the first release is published
+(expected to be hosted on lanzou.com, Quark, Alibaba Cloud Disk, etc.).
+"""
+
+"""
 云墨笔记 - MainWindow UI 功能模块
 包含 MainWindow 类的各种 UI 相关方法
 """
@@ -846,8 +871,106 @@ class WindowUIFeaturesMixin:
         elif cmd == "event_response":
             # 处理插件响应
             self.plugin_bridge.handle_plugin_response(cmd_dict)
+        elif cmd == "get_selected_text":
+            # 处理获取选中文本请求
+            req_id = cmd_dict.get("req_id")
+            selected_text = self.plugin_bridge.get_selected_text()
+            # 发送响应回插件
+            response = {
+                "cmd": "response",
+                "req_id": req_id,
+                "result": selected_text
+            }
+            self.plugin_bridge.send(response)
+        elif cmd == "get_current_content":
+            # 处理获取当前内容请求
+            req_id = cmd_dict.get("req_id")
+            content = self.plugin_bridge.get_current_file_content()
+            response = {
+                "cmd": "response",
+                "req_id": req_id,
+                "result": content
+            }
+            self.plugin_bridge.send(response)
+        elif cmd == "get_current_file_info":
+            # 处理获取当前文件信息请求
+            req_id = cmd_dict.get("req_id")
+            file_info = self.plugin_bridge.get_current_file_info()
+            response = {
+                "cmd": "response",
+                "req_id": req_id,
+                "result": file_info
+            }
+            self.plugin_bridge.send(response)
+        elif cmd == "python_execution_result":
+            # 处理 Python 执行结果
+            output = cmd_dict.get("output", "")
+            error = cmd_dict.get("error", "")
+            exit_code = cmd_dict.get("exitCode", 0)
+            self._display_python_result(output, error, exit_code)
+        elif cmd == "show_input_dialog":
+            # 处理显示输入对话框请求
+            dialog_id = cmd_dict.get("id")
+            title = cmd_dict.get("title", "输入")
+            prompt = cmd_dict.get("prompt", "请输入:")
+            default_value = cmd_dict.get("defaultValue", "")
+            
+            if dialog_id == "cmd_input":
+                # 获取用户输入的CMD命令
+                user_input, ok = QInputDialog.getText(self, title, prompt, text=default_value)
+                if ok and user_input:
+                    # 执行CMD命令
+                    result = self.plugin_bridge.execute_cmd_command(user_input)
+                    
+                    # 发送结果回插件
+                    cmd_result = {
+                        "cmd": "cmd_execution_result",
+                        "command": user_input,
+                        "output": result['output'],
+                        "error": result['error'],
+                        "exitCode": result['exitCode']
+                    }
+                    self.plugin_bridge.send(cmd_result)
+        elif cmd == "show_file_dialog":
+            # 处理显示文件对话框请求
+            dialog_id = cmd_dict.get("id")
+            title = cmd_dict.get("title", "选择文件")
+            file_filter = cmd_dict.get("filter", "All Files (*)")
+            mode = cmd_dict.get("mode", "open")
+            
+            if dialog_id == "library_import":
+                file_path, _ = QFileDialog.getOpenFileName(
+                    self, title, self.plugin_bridge.get_plugin_lib_path(), file_filter
+                )
+                
+                if file_path:
+                    # 导入库文件
+                    result = self.plugin_bridge.import_python_library(file_path)
+                    
+                    # 发送结果回插件
+                    import_result = {
+                        "cmd": "import_library_result",
+                        "success": result['success'],
+                        "message": result['message']
+                    }
+                    self.plugin_bridge.send(import_result)
         else:
             print(f"未知的插件命令: {cmd}")
+
+    def _display_python_result(self, output, error, exit_code):
+        """显示 Python 执行结果"""
+        result_text = f"Python 执行结果 (退出码: {exit_code}):\n"
+        if output:
+            result_text += f"\n输出:\n{output}"
+        if error:
+            result_text += f"\n错误:\n{error}"
+        
+        # 创建结果显示对话框
+        msg_box = QMessageBox(self)
+        msg_box.setWindowTitle('Python 执行结果')
+        msg_box.setText(result_text)
+        msg_box.setDetailedText(result_text)
+        msg_box.exec()
 
     def _add_menu_item(self, menu_id, menu_path, menu_label):
         """添加菜单项"""
